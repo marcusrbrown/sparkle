@@ -768,7 +768,35 @@ jobs:
         with:
           auth-json: ${{ secrets.OPENCODE_AUTH_JSON }}
           github-token: ${{ secrets.FRO_BOT_PAT }}
-          model: ${{ vars.FRO_BOT_MODEL }}
+          # One expression, three mutually exclusive tiers by kind of work.
+          # Each tier falls back to FRO_BOT_MODEL inside its own condition, so
+          # an unset tier variable never hands the choice to another tier.
+          #   review: pull_request, pull_request_review_comment, issue_comment
+          #           on a PR, workflow_dispatch in review mode
+          #   act:    schedule, workflow_dispatch in any other mode
+          #   light:  issues, discussion_comment, issue_comment on an issue
+          model: >-
+            ${{
+              (
+                (github.event_name == 'pull_request'
+                  || github.event_name == 'pull_request_review_comment'
+                  || (github.event_name == 'issue_comment' && github.event.issue.pull_request != null)
+                  || (github.event_name == 'workflow_dispatch' && inputs.mode == 'review'))
+                && (vars.FRO_BOT_MODEL_REVIEW || vars.FRO_BOT_MODEL)
+              )
+              || (
+                (github.event_name == 'schedule'
+                  || (github.event_name == 'workflow_dispatch' && inputs.mode != 'review'))
+                && (vars.FRO_BOT_MODEL_ACT || vars.FRO_BOT_MODEL)
+              )
+              || (
+                (github.event_name == 'issues'
+                  || github.event_name == 'discussion_comment'
+                  || (github.event_name == 'issue_comment' && github.event.issue.pull_request == null))
+                && (vars.FRO_BOT_MODEL_LIGHT || vars.FRO_BOT_MODEL)
+              )
+              || vars.FRO_BOT_MODEL
+            }}
           opencode-config: ${{ secrets.OPENCODE_CONFIG }}
           # resolveOutputMode() only consults this input for schedule and
           # workflow_dispatch; every other event returns null and ignores it.
