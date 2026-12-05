@@ -798,6 +798,7 @@ jobs:
               || vars.FRO_BOT_MODEL
             }}
           opencode-config: ${{ secrets.OPENCODE_CONFIG }}
+          systematic-config: ${{ vars.FRO_BOT_SYSTEMATIC_CONFIG }}
           # resolveOutputMode() only consults this input for schedule and
           # workflow_dispatch; every other event returns null and ignores it.
           # The `auto` default resolves to working-dir, which is why autoheal
