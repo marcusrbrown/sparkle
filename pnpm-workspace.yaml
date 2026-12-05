@@ -45,6 +45,8 @@ overrides:
   postcss@<8.5.23: ^8.5.23
   svgo@4.x: ^4.1.0
   tmp@<0.2.6: ^0.2.6
+  ws@6.x: ^6.2.7
+  ws@7.x: ^7.5.14
 
 preferWorkspacePackages: true
 
