@@ -641,8 +641,7 @@ jobs:
         ) ||
         (
           github.event_name == 'pull_request' &&
-          !endsWith(github.event.pull_request.user.login || '', '[bot]') &&
-          (github.event.pull_request.user.login || '') != 'fro-bot'
+          !endsWith(github.event.pull_request.user.login || '', '[bot]')
         ) ||
         github.event_name == 'schedule' ||
         github.event_name == 'workflow_dispatch' ||
@@ -717,10 +716,8 @@ jobs:
           install-zig: 'true'
 
       - name: Resolve delivery mode
-        # Single source of truth for whether this run delivers via branch-pr.
-        # Both the credential step and the agent's output-mode input read from
-        # here, so the two can never drift apart -- which is the exact class of
-        # bug this workflow already hit once.
+        # Single source of truth for whether this run delivers via branch-pr;
+        # the agent's output-mode input reads it from here.
         #
         # Only autoheal delivers fixes. MAINTENANCE_PROMPT forbids opening PRs
         # (it updates one perpetual issue, which the API token covers) and
@@ -752,25 +749,8 @@ jobs:
           echo "output-mode=${mode}" >> "$GITHUB_OUTPUT"
           echo "Resolved delivery mode: ${mode}"
 
-      - name: Enable authenticated git push for branch-pr delivery
-        # Checkout uses persist-credentials: false so the PAT is never written
-        # into .git/config on the fork-PR-head comment path. Runs that deliver
-        # via branch-pr need a credential restored afterwards or the push fails.
-        #
-        # The credential is written to disk rather than passed via env or the
-        # gh credential helper because fro-bot/agent scrubs its child
-        # environment.
-        if: steps.gate.outputs.branch-pr == 'true'
-        env:
-          FRO_BOT_PAT: ${{ secrets.FRO_BOT_PAT }}
-        run: |
-          set -euo pipefail
-          auth="$(printf '%s' "x-access-token:${FRO_BOT_PAT}" | base64 | tr -d '\n')"
-          echo "::add-mask::${auth}"
-          git config --local http.https://github.com/.extraheader "AUTHORIZATION: basic ${auth}"
-
       - name: Run Fro Bot
-        uses: fro-bot/agent@8992fbe1f92d762cfe1aa70b19b746b3e3399bba # v0.125.2
+        uses: fro-bot/agent@f69d2efdd346531825749faea71d2462c01ef263 # v0.161.1
         env:
           OPENCODE_PROMPT_ARTIFACT: 'true'
           IS_SUNDAY_UTC: ${{ env.IS_SUNDAY_UTC || 'false' }}
@@ -788,8 +768,35 @@ jobs:
         with:
           auth-json: ${{ secrets.OPENCODE_AUTH_JSON }}
           github-token: ${{ secrets.FRO_BOT_PAT }}
-          model: ${{ vars.FRO_BOT_MODEL }}
-          omo-providers: ${{ secrets.OMO_PROVIDERS }}
+          # One expression, three mutually exclusive tiers by kind of work.
+          # Each tier falls back to FRO_BOT_MODEL inside its own condition, so
+          # an unset tier variable never hands the choice to another tier.
+          #   review: pull_request, pull_request_review_comment, issue_comment
+          #           on a PR, workflow_dispatch in review mode
+          #   act:    schedule, workflow_dispatch in any other mode
+          #   light:  issues, discussion_comment, issue_comment on an issue
+          model: >-
+            ${{
+              (
+                (github.event_name == 'pull_request'
+                  || github.event_name == 'pull_request_review_comment'
+                  || (github.event_name == 'issue_comment' && github.event.issue.pull_request != null)
+                  || (github.event_name == 'workflow_dispatch' && inputs.mode == 'review'))
+                && (vars.FRO_BOT_MODEL_REVIEW || vars.FRO_BOT_MODEL)
+              )
+              || (
+                (github.event_name == 'schedule'
+                  || (github.event_name == 'workflow_dispatch' && inputs.mode != 'review'))
+                && (vars.FRO_BOT_MODEL_ACT || vars.FRO_BOT_MODEL)
+              )
+              || (
+                (github.event_name == 'issues'
+                  || github.event_name == 'discussion_comment'
+                  || (github.event_name == 'issue_comment' && github.event.issue.pull_request == null))
+                && (vars.FRO_BOT_MODEL_LIGHT || vars.FRO_BOT_MODEL)
+              )
+              || vars.FRO_BOT_MODEL
+            }}
           opencode-config: ${{ secrets.OPENCODE_CONFIG }}
           # resolveOutputMode() only consults this input for schedule and
           # workflow_dispatch; every other event returns null and ignores it.
@@ -798,3 +805,6 @@ jobs:
           output-mode: ${{ steps.gate.outputs.output-mode }}
           prompt: ${{ env.PROMPT }}
           timeout: 0
+          isolate-agent: 'true'
+          trace-endpoint: https://traces.fro.bot/marcusrbrown/v1/traces
+          trace-headers: 'Authorization: Bearer ${{ secrets.FRO_BOT_TRACE_TOKEN }}'
