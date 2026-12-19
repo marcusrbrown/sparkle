@@ -35,6 +35,7 @@ overrides:
   adm-zip@<0.6.0: ^0.6.0
   brace-expansion@1.x: ^5.0.0
   brace-expansion@2.x: ^5.0.0
+  cross-spawn@<7.1.0: ^7.1.0
   decode-uri-component@<0.5.0: ^0.5.0
   devalue@5.x: ^5.9.3
   dompurify@<3.4.13: ^3.4.13
