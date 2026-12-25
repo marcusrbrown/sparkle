@@ -46,6 +46,7 @@ overrides:
   parse5@7.x: ^8.1.1
   plist@3.x: ^5.0.1
   postcss@<8.5.23: ^8.5.23
+  shell-quote@<1.11.0: ^1.11.0
   svgo@4.x: ^4.1.0
   tmp@<0.2.6: ^0.2.6
 
