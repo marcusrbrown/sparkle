@@ -48,6 +48,7 @@ overrides:
   postcss@<8.5.23: ^8.5.23
   svgo@4.x: ^4.1.0
   tmp@<0.2.6: ^0.2.6
+  '@astrojs/react>vite': ^7.3.8
 
 preferWorkspacePackages: true
 
