@@ -14,6 +14,7 @@ packages:
   - scripts
 
 allowBuilds:
+  '@parcel/watcher': false
   '@swc/core': true
   chromedriver: true
   esbuild: true
