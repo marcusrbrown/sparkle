@@ -156,7 +156,7 @@ async function runHealthCheck(): Promise<void> {
     // Check for missing build commands
     if (buildDryCheck.output.includes('NONEXISTENT')) {
       printWarning('Some packages have missing build commands (this may be intentional)')
-      printInfo('Packages like fro-jive and scripts may not need build commands')
+      printInfo('Packages like scripts may not need build commands')
       warningsCount++
     } else {
       printSuccess('All packages have proper build commands')

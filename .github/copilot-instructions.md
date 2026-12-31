@@ -30,7 +30,7 @@ pnpm test            # Run tests
 
 Sparkle is a TypeScript monorepo playground using **pnpm workspaces** and **Turborepo**. Key architectural decisions:
 
-- **Package Strategy**: Shared libraries (`@sparkle/ui`, `@sparkle/types`, `@sparkle/utils`, `@sparkle/theme`) with consuming applications (`fro-jive` Expo mobile app, `moo-dang` WASM web shell) and documentation site (`@sparkle/docs` in `docs/`)
+- **Package Strategy**: Shared libraries (`@sparkle/ui`, `@sparkle/types`, `@sparkle/utils`, `@sparkle/theme`) with a consuming application (`moo-dang` WASM web shell) and documentation site (`@sparkle/docs` in `docs/`)
 - **Build System**: Turborepo orchestrates builds with task dependencies (e.g., `build` → `^build` ensures dependencies build first). Package-specific tasks use `build:packagename` convention (e.g., `build:ui`, `build:theme`, `build:moo-dang`)
 - **Documentation Architecture**: Astro Starlight site with automated JSDoc extraction, interactive component playground, and GitHub Pages deployment to https://sparkle.mrbro.dev
 - **Type Safety**: Shared types via `@sparkle/types` + TypeScript project references for clean inter-package dependencies
@@ -43,7 +43,7 @@ Sparkle is a TypeScript monorepo playground using **pnpm workspaces** and **Turb
 
 ```bash
 pnpm bootstrap          # Install all workspace dependencies
-pnpm dev               # Start all dev servers (UI, Storybook, mobile, docs)
+pnpm dev               # Start all dev servers (UI, Storybook, docs)
 pnpm build:types:watch # Watch mode for TypeScript declarations
 pnpm check             # Run all quality checks (format, types, monorepo)
 pnpm check:monorepo    # Verify workspace consistency with manypkg
@@ -120,12 +120,6 @@ pnpm test:build-pipeline
 3. Import theme providers: `ThemeProvider` (web) or `NativeThemeProvider` (React Native)
 4. Test theme variants in Storybook with theme switching controls
 5. Run visual regression tests to ensure theme consistency across components
-
-### Mobile Integration (fro-jive)
-
-- Expo app with file-based routing (`app/` directory) in `apps/fro-jive/`
-- Uses `@/components/` alias for local components
-- Integrates `@sparkle/ui` components (though platform differences may require adaptation)
 
 ### WASM Web Shell (moo-dang)
 
@@ -644,7 +638,6 @@ test.describe('Button Component', () => {
 ### Cross-Platform Considerations
 
 - Web components in `@sparkle/ui` use HTML props (`HTMLButtonElement`)
-- Mobile app (`fro-jive` in `apps/`) may need platform-specific adaptations
 - Storybook serves as universal component playground
 
 ### Development Tools Integration

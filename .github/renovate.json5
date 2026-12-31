@@ -8,38 +8,6 @@
   ],
   addLabels: ['{{{parentDir}}}'],
   packageRules: [
-    // React Native rules based on React Native Test App:
-    // https://github.com/microsoft/react-native-test-app/blob/bc3579879d053096a34037d82f198d4c2f912682/.github/renovate.json
-    {
-      matchSourceUrls: ['https://github.com/facebook/metro{/,}**'],
-      groupName: 'Metro',
-    },
-    {
-      matchPackageNames: [
-        '@callstack/react-native-visionos',
-        '@react-native/assets-registry',
-        '@react-native/babel-plugin-codegen',
-        '@react-native/babel-preset',
-        '@react-native/codegen',
-        '@react-native/community-cli-plugin',
-        '@react-native/debugger-frontend',
-        '@react-native/dev-middleware',
-        '@react-native/gradle-plugin',
-        '@react-native/js-polyfills',
-        '@react-native/metro-babel-transformer',
-        '@react-native/metro-config',
-        '@react-native/normalize-colors',
-        '@react-native/virtualized-lists',
-        'react-native',
-        'react-native-macos',
-        'react-native-windows',
-      ],
-      groupName: 'React Native',
-    },
-    {
-      matchPackageNames: ['@react-native-community/cli{/,}**'],
-      groupName: 'React Native CLI',
-    },
     {
       matchFileNames: ['package.json'],
       extends: [':pinDevDependencies'],

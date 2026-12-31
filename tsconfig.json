@@ -11,10 +11,6 @@
     "module": "ESNext",
     "moduleResolution": "bundler",
     "paths": {
-      "@/*": ["apps/fro-jive/*"],
-      "@/components/*": ["apps/fro-jive/components/*"],
-      "@/constants/*": ["apps/fro-jive/constants/*"],
-      "@/app/*": ["apps/fro-jive/app/*"],
       "@moo-dang/*": ["apps/moo-dang/src/*"]
     },
     "resolveJsonModule": true,

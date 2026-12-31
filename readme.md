@@ -2,7 +2,7 @@
 
 [![TypeScript](https://img.shields.io/badge/TypeScript-blue?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org) [![React](https://img.shields.io/badge/React-blue?style=for-the-badge&logo=react&logoColor=white)](https://reactjs.org) [![React Native](https://img.shields.io/badge/React%20Native-blue?style=for-the-badge&logo=react&logoColor=white)](https://reactnative.dev) [![License: MIT](https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge)](https://opensource.org/licenses/MIT)
 
-A TypeScript playground monorepo for exploring modern web, mobile, and WASM development patterns. Cross-platform design system, React component library, Expo mobile app, and a WASM-powered web shell — all under one Turborepo + pnpm workspace roof.
+A TypeScript playground monorepo for exploring modern web and WASM development patterns. Cross-platform design system, React component library, and a WASM-powered web shell — all under one Turborepo + pnpm workspace roof.
 
 <!-- prettier-ignore-start -->
 > [!NOTE]
@@ -13,7 +13,6 @@ A TypeScript playground monorepo for exploring modern web, mobile, and WASM deve
 
 - **🎨 Design System** — Cross-platform design tokens with light/dark theming via `@sparkle/theme`
 - **🧩 Component Library** — Accessible React components built on Radix UI primitives + Tailwind CSS
-- **📱 Mobile App** — Expo / React Native application (`fro-jive`) demonstrating cross-platform patterns
 - **🐚 WASM Web Shell** — Unix-like terminal in the browser (`moo-dang`) with Zig-compiled WASM executables
 - **📚 Docs Site** — Astro Starlight docs with automated JSDoc extraction at <https://sparkle.mrbro.dev>
 - **🔧 Developer Experience** — TypeScript-first, Vitest, Storybook, visual regression, and comprehensive tooling
@@ -34,7 +33,7 @@ pnpm bootstrap
 pnpm dev
 ```
 
-`pnpm dev` starts the full development environment (UI, Storybook, mobile, docs) via Turborepo.
+`pnpm dev` starts the full development environment (UI, Storybook, docs) via Turborepo.
 
 ## Workspace Layout
 
@@ -51,7 +50,6 @@ pnpm dev
 
 | Package                                      | Description                                           | Status    |
 | -------------------------------------------- | ----------------------------------------------------- | --------- |
-| [`apps/fro-jive`](./apps/fro-jive)           | Expo / React Native mobile application                | ✅ Active |
 | [`apps/moo-dang`](./apps/moo-dang)           | WASM-powered web shell with Zig executables           | ✅ Active |
 | [`packages/storybook`](./packages/storybook) | Component documentation, playground, and visual tests | ✅ Active |
 | [`docs/`](./docs)                            | Astro Starlight documentation site                    | ✅ Active |
@@ -68,7 +66,7 @@ pnpm dev
 
 ```bash
 pnpm bootstrap        # Install all workspace dependencies
-pnpm dev              # Start all dev servers (UI, Storybook, mobile, docs)
+pnpm dev              # Start all dev servers (UI, Storybook, docs)
 pnpm build            # Build every package via Turborepo
 pnpm build:types:watch # Watch mode for TypeScript declarations
 pnpm test             # Run all package test suites
@@ -107,7 +105,6 @@ Live site: <https://sparkle.mrbro.dev>
 ```text
 sparkle/
 ├── apps/
-│   ├── fro-jive/        # Expo mobile app
 │   └── moo-dang/        # WASM web shell (Zig + xterm.js)
 ├── packages/
 │   ├── ui/              # React component library
@@ -126,7 +123,7 @@ sparkle/
 
 ## Technology Stack
 
-**Languages & Runtimes**: [TypeScript](https://www.typescriptlang.org) · [React](https://reactjs.org) · [React Native](https://reactnative.dev) / [Expo](https://expo.dev) · [Zig](https://ziglang.org) (WASM)
+**Languages & Runtimes**: [TypeScript](https://www.typescriptlang.org) · [React](https://reactjs.org) · [React Native](https://reactnative.dev) · [Zig](https://ziglang.org) (WASM)
 
 **Build & Workspace**: [Turborepo](https://turbo.build) · [pnpm workspaces](https://pnpm.io/workspaces) · [Vite](https://vitejs.dev) · [tsdown](https://tsdown.vercel.app)
 

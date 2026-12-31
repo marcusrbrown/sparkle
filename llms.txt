@@ -1,12 +1,11 @@
 # Sparkle
 
-> TypeScript playground monorepo for exploring modern web, mobile, and WASM development patterns. Cross-platform design system, React component library, Expo mobile app, Astro Starlight docs, and a Zig+WASM web shell — all under one Turborepo + pnpm workspace roof.
+> TypeScript playground monorepo for exploring modern web and WASM development patterns. Cross-platform design system, React component library, Astro Starlight docs, and a Zig+WASM web shell — all under one Turborepo + pnpm workspace roof.
 
 For full agent and contributor conventions read [.github/copilot-instructions.md](.github/copilot-instructions.md) — it is the authoritative source for naming, testing, build pipeline, theme system, and workflow rules. This file is the project map.
 
 ## Workspace layout
 
-- `apps/fro-jive/` — Expo / React Native mobile app
 - `apps/moo-dang/` — WASM web shell. xterm.js UI + Zig-compiled WASM executables (`src/wasm/zig/`). 446+ tests.
 - `packages/ui/` — `@sparkle/ui`. React component library on Radix UI primitives + Tailwind CSS, `forwardRef` pattern. Exports via `src/index.ts`.
 - `packages/theme/` — `@sparkle/theme`. Cross-platform design token system. `TokenTransformer` converts tokens for web (CSS custom properties) and React Native (StyleSheet values). `ThemeProvider` (web) / `NativeThemeProvider` (RN).
@@ -22,7 +21,7 @@ For full agent and contributor conventions read [.github/copilot-instructions.md
 ## Key scripts (root `package.json`)
 
 - `pnpm bootstrap` — install all workspace dependencies
-- `pnpm dev` — start all dev servers (UI, Storybook, mobile, docs)
+- `pnpm dev` — start all dev servers (UI, Storybook, docs)
 - `pnpm build` — Turborepo orchestrated build
 - `pnpm build:types:watch` — incremental TypeScript declarations
 - `pnpm check` — format + types + monorepo consistency

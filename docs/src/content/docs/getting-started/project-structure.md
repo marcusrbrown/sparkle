@@ -23,7 +23,7 @@ sparkle/
 │   ├── 🧪 error-testing/ # Testing framework
 │   └── ⚙️ config/        # Shared configurations
 ├── 📱 apps/              # Example applications
-│   └── fro-jive/         # Expo mobile app
+│   └── moo-dang/         # WASM web shell
 ├── 📚 docs/              # Documentation site (you're here!)
 ├── 🔨 scripts/           # Build and utility scripts
 ├── 🏗️ infrastructure files # Package configs, CI/CD, etc.
@@ -235,7 +235,6 @@ This starts:
 
 - 📚 **Storybook** at `http://localhost:6006`
 - 📝 **Documentation** at `http://localhost:4321`
-- 📱 **Mobile app** via Expo CLI
 - 🔧 **Package builds** in watch mode
 
 ### 🧪 **Testing Strategy**
