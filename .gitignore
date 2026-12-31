@@ -127,8 +127,6 @@ storybook-static/
 # SpecStory
 .specstory/
 
-.expo/
-
 test-results/
 
 # Deciduous: local database stays private, shared graph records are tracked
