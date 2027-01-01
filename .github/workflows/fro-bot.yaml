@@ -43,7 +43,7 @@ concurrency:
       github.event.issue.number ||
       github.event.pull_request.number ||
       github.event.discussion.number ||
-      (github.event_name == 'schedule' && github.event.schedule) ||
+      ((github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.mode != 'review' && !inputs.prompt)) && 'daily-report') ||
       github.run_id
     }}
   cancel-in-progress: false
@@ -171,32 +171,42 @@ env:
     map and conventions before analyzing.
 
     OUTPUT — ONE REPORT ISSUE PER DAY
-    Today's report is the issue titled exactly
+    Today's report is the issue opened by `fro-bot` and titled exactly
     "Daily Fro Bot Report — YYYY-MM-DD (UTC)", with a literal em dash and
-    today's date from `date -u +%F`. Creating it, updating its body and closing
-    older reports are authorized in this run.
+    today's date from `date -u +%F`. Ignore the same title from any other
+    author: never edit, reopen, copy or link it. Creating it, updating its body
+    and closing older reports are authorized in this run.
 
     An older report is an issue opened by `fro-bot` whose whole title is either
     that format with an earlier date, or one of the retired titles:
     "Daily Autohealing Report" and "Daily Maintenance Report". A title that only
     resembles these is not a report: never close it and never read it as one.
     Find them with
-    `gh issue list --author fro-bot --state all --limit 50 --json number,title,state,createdAt`
+    `gh issue list --author fro-bot --state all --limit 1000 --json number,title,state,createdAt`
     and compare the titles yourself.
+
+    If more than one issue qualifies as today's report, use the one with the
+    lowest number, move anything only the others hold into it, and treat the
+    others as older reports.
 
     1. Read your own previous report: the older dated report with the latest date
        in its title, open or closed, whose body has a "## Maintenance" section.
        If no dated report has one, read the retired issue titled
-       "Daily Maintenance Report". From that section only (the whole body of a
-       retired issue), carry forward each item that is still open, with the date
-       it was first reported, and drop what is resolved.
+       "Daily Maintenance Report". From your own section only, carry forward each item
+       that is still open and drop what is resolved. Items are written with
+       "(first reported YYYY-MM-DD)" at the end. In a retired issue, read only its
+       newest dated update and, if it has one, its historical summary.
     2. Today's issue holds up to two sections, "## Autohealing" then
        "## Maintenance", one for each run that has reported. This run owns
        "## Maintenance": never edit the other, and never add an empty or placeholder
-       heading for it. Keep every heading inside your section at "###" or lower.
-       If today's issue already has your section from an earlier run today, keep
-       what that run recorded as done (fixes, PRs, issues) and bring the rest up
-       to date.
+       heading for it. If the other run has not reported today, put one line above
+       your section that links its latest report, for example
+       "Autohealing has not run yet today. Latest: #123". Remove the line once both
+       sections are there. The line is not a heading, and a run that looks for its
+       previous section must not take it for one. Keep every heading inside your
+       section at "###" or lower. If today's issue already has your section from an
+       earlier run today, keep what that run recorded as done (fixes, PRs, issues)
+       and bring the rest up to date.
        Immediately before writing, look for today's issue again, in any state.
        Build the whole body in a local file: your own section in full and, if
        today's issue exists, the other section copied unchanged from it. Write it
@@ -492,32 +502,44 @@ env:
        from the daily report.
 
     OUTPUT — ONE REPORT ISSUE PER DAY
-    Today's report is the issue titled exactly
+    Today's report is the issue opened by `fro-bot` and titled exactly
     "Daily Fro Bot Report — YYYY-MM-DD (UTC)", with a literal em dash and
-    today's date from `date -u +%F`. Creating it, updating its body and closing
-    older reports are authorized in this run.
+    today's date from `date -u +%F`. Ignore the same title from any other
+    author: never edit, reopen, copy or link it. Creating it, updating its body
+    and closing older reports are authorized in this run.
 
     An older report is an issue opened by `fro-bot` whose whole title is either
     that format with an earlier date, or one of the retired titles:
     "Daily Autohealing Report" and "Daily Maintenance Report". A title that only
     resembles these is not a report: never close it and never read it as one.
     Find them with
-    `gh issue list --author fro-bot --state all --limit 50 --json number,title,state,createdAt`
+    `gh issue list --author fro-bot --state all --limit 1000 --json number,title,state,createdAt`
     and compare the titles yourself.
+
+    If more than one issue qualifies as today's report, use the one with the
+    lowest number, move anything only the others hold into it, and treat the
+    others as older reports.
 
     1. Read your own previous report: the older dated report with the latest date
        in its title, open or closed, whose body has a "## Autohealing" section.
        If no dated report has one, read the retired issue titled
-       "Daily Autohealing Report". From that section only (the whole body of a
-       retired issue), carry forward each item that is still open, with the date
-       it was first reported, and drop what is resolved.
+       "Daily Autohealing Report". From your own section only, carry forward each item
+       that is still open and drop what is resolved. Items are written with
+       "(first reported YYYY-MM-DD)" at the end. In a retired issue, read only its
+       newest dated update and, if it has one, its historical summary.
+       If today's report leaves out the section an open item belongs to (for
+       example the Sunday-only one), list the item under "Needs Human Attention".
     2. Today's issue holds up to two sections, "## Autohealing" then
        "## Maintenance", one for each run that has reported. This run owns
        "## Autohealing": never edit the other, and never add an empty or placeholder
-       heading for it. Keep every heading inside your section at "###" or lower.
-       If today's issue already has your section from an earlier run today, keep
-       what that run recorded as done (fixes, PRs, issues) and bring the rest up
-       to date.
+       heading for it. If the other run has not reported today, put one line above
+       your section that links its latest report, for example
+       "Maintenance has not run yet today. Latest: #123". Remove the line once both
+       sections are there. The line is not a heading, and a run that looks for its
+       previous section must not take it for one. Keep every heading inside your
+       section at "###" or lower. If today's issue already has your section from an
+       earlier run today, keep what that run recorded as done (fixes, PRs, issues)
+       and bring the rest up to date.
        Immediately before writing, look for today's issue again, in any state.
        Build the whole body in a local file: your own section in full and, if
        today's issue exists, the other section copied unchanged from it. Write it
