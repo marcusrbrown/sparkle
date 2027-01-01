@@ -43,7 +43,7 @@ concurrency:
       github.event.issue.number ||
       github.event.pull_request.number ||
       github.event.discussion.number ||
-      (github.event_name == 'schedule' && github.event.schedule) ||
+      ((github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && inputs.mode != 'review' && !inputs.prompt)) && 'daily-report') ||
       github.run_id
     }}
   cancel-in-progress: false
@@ -170,39 +170,64 @@ env:
     Read llms.txt and .github/copilot-instructions.md for the project
     map and conventions before analyzing.
 
-    Update a SINGLE perpetual issue titled "Daily Maintenance Report" in
-    this repository. There must be exactly one open maintenance issue at
-    all times.
+    OUTPUT — ONE REPORT ISSUE PER DAY
+    Today's report is the issue opened by `fro-bot` and titled exactly
+    "Daily Fro Bot Report — YYYY-MM-DD (UTC)", with a literal em dash and
+    today's date from `date -u +%F`. Ignore the same title from any other
+    author: never edit, reopen, copy or link it. Creating it, updating its body
+    and closing older reports are authorized in this run.
 
-    Finding the perpetual issue:
-    1. Search for an open issue titled "Daily Maintenance Report" (exact match).
-    2. If found, use that issue for all updates.
-    3. If not found, create a new issue with that exact title.
-    4. If the most recent matching issue is closed, reopen it instead of
-       creating a new one.
+    An older report is an issue opened by `fro-bot` whose whole title is either
+    that format with an earlier date, or one of the retired titles:
+    "Daily Autohealing Report" and "Daily Maintenance Report". A title that only
+    resembles these is not a report: never close it and never read it as one.
+    Find them with
+    `gh issue list --author fro-bot --state all --limit 1000 --json number,title,state,createdAt`
+    and compare the titles yourself.
+    If the list comes back full, raise the limit and list again until it isn't.
 
-    Perpetual issue hygiene: after selecting the single rolling issue,
-    search for any other open issues with the exact title "Daily Maintenance
-    Report" or "Daily Maintenance Report — YYYY-MM-DD" and close them with a
-    brief comment (e.g., "Consolidating into the perpetual maintenance
-    issue."). There must be exactly one open maintenance issue at all times.
+    If more than one issue qualifies as today's report, use the one with the
+    lowest number, move anything only the others hold into it, and treat the
+    others as older reports. This is the only time a run changes the other run's
+    section.
 
-    PREPEND a new dated section to the TOP of the issue body using
-    "## YYYY-MM-DD (UTC)". Newest update is always first.
+    1. Read your own previous report: the older dated report with the latest
+       date in its title, open or closed, whose body has a "## Maintenance"
+       section. If two share that date, read the one with the lowest number. If
+       no dated report has one, read the retired issue titled
+       "Daily Maintenance Report". From your own section only, carry forward
+       each item that is still open and drop what is resolved. Items are
+       written with "(first reported YYYY-MM-DD)" at the end. In a retired
+       issue, start from its newest dated update, then go through the older
+       ones and any historical summary for open items the newest one leaves
+       out. Check each against its current state before you carry it, and give
+       it the earliest date you find.
+    2. Today's issue holds up to two sections, "## Autohealing" then
+       "## Maintenance", one for each run that has reported. This run owns
+       "## Maintenance": never edit the other, and never add an empty or placeholder
+       heading for it. If the other run has not reported today, put one line above
+       your section that links its latest report, for example
+       "Autohealing has not run yet today. Latest: #123". Remove the line once both
+       sections are there. The line is not a heading, and a run that looks for its
+       previous section must not take it for one. Keep every heading inside your
+       section at "###" or lower. If today's issue already has your section from an
+       earlier run today, keep what that run recorded as done (fixes, PRs, issues)
+       and bring the rest up to date.
+       Immediately before writing, look for today's issue again, in any state.
+       Build the whole body in a local file: your own section in full and, if
+       today's issue exists, the other section copied unchanged from it. Write it
+       to the issue body with `--body-file`. If today's issue exists, update it
+       and make sure it is open; otherwise create it. Never put the report in a
+       comment.
+    3. Read the issue back. Only when it is open and holds the new report, close
+       every older open report with a one-line comment linking today's. If the
+       write failed, close nothing and say so in the run summary.
 
-    To keep the issue bounded: after prepending today's section, replace any
-    individual daily sections older than 14 days with a single
-    "## Historical Summary" section that lists only the count of prior runs
-    and any items that remained unresolved across those runs. If a Historical
-    Summary already exists, update it in place — do not create a second one.
-
-    When the issue body approaches 50,000 characters, archive older updates
-    by removing all but the 30 most recent daily sections, and note the
-    archival in a line like: "_[Archived N older updates on YYYY-MM-DD]_"
+    After a successful write, exactly one daily report is open.
 
     Include links only (no full content duplication). Keep it concise and
     actionable. Flag items that appear in the stale list for the first time
-    (not present in the previous dated section) with a ★ marker.
+    (not present in your previous report) with a ★ marker.
 
     Sections (in order):
     - Summary metrics (issues opened since last run, currently open PRs,
@@ -233,11 +258,11 @@ env:
     - Recommended actions (bulleted checklist)
     - Notes (use "data unavailable" for any inaccessible data source)
 
-    Do NOT comment on or modify individual issues/PRs (except for closing
-    duplicate maintenance issues per the perpetual issue hygiene exception
-    above). Do NOT apply labels. Do NOT open PRs. This run must update ONE
-    primary issue only (duplicate closures are permitted as the sole
-    exception).
+    Do NOT comment on or modify individual issues/PRs (except for creating or
+    updating today's report and closing older reports with the one-line
+    comment, as described under OUTPUT above). Do NOT apply labels.
+    Do NOT open PRs. This run must write ONE primary issue only, today's report
+    (closing older reports is permitted as the sole exception).
 
   AUTOHEAL_PROMPT: |
     Perform daily repository autohealing for marcusrbrown/sparkle — a
@@ -453,7 +478,7 @@ env:
        - NEVER modify other repositories. Observation only.
        - NEVER open PRs, issues, or comments in other repositories.
        - NEVER clone or check out other repositories.
-       - All findings go into the perpetual summary issue in THIS
+       - All findings go into today's report in THIS
          repository only.
        - If a `gh` query fails for a repo, skip it and note why.
 
@@ -475,36 +500,74 @@ env:
 
        Identify new hardening or observability features worth adopting.
        Do not bump versions or modify workflows in this category.
-       Document findings in the perpetual issue.
+       Document findings in today's report.
 
-       Cadence: this category runs only when the IS_SUNDAY_UTC environment
-       variable is 'true' (Sunday UTC, as detected by the workflow's
-       preflight). Before doing any category 8 work, read this variable.
+       Cadence: this category runs only on Sundays UTC. Before doing any
+       category 8 work, run `date -u +%u` and proceed only if it prints 7.
        On other days, skip entirely and omit the corresponding section
-       from the daily summary.
+       from the daily report.
 
-    SINGLE ISSUE MANAGEMENT
-    Manage a SINGLE perpetual issue titled "Daily Autohealing Report".
+    OUTPUT — ONE REPORT ISSUE PER DAY
+    Today's report is the issue opened by `fro-bot` and titled exactly
+    "Daily Fro Bot Report — YYYY-MM-DD (UTC)", with a literal em dash and
+    today's date from `date -u +%F`. Ignore the same title from any other
+    author: never edit, reopen, copy or link it. Creating it, updating its body
+    and closing older reports are authorized in this run.
 
-    Finding the perpetual issue:
-    1. Search for an open issue titled "Daily Autohealing Report" (exact match).
-    2. If found, use that issue for all updates.
-    3. If not found, create a new issue with that exact title.
-    4. If the most recent matching issue is closed, reopen it instead of
-       creating a new one.
+    An older report is an issue opened by `fro-bot` whose whole title is either
+    that format with an earlier date, or one of the retired titles:
+    "Daily Autohealing Report" and "Daily Maintenance Report". A title that only
+    resembles these is not a report: never close it and never read it as one.
+    Find them with
+    `gh issue list --author fro-bot --state all --limit 1000 --json number,title,state,createdAt`
+    and compare the titles yourself.
+    If the list comes back full, raise the limit and list again until it isn't.
 
-    Perpetual issue hygiene: search for any other open issues with titles
-    matching "Daily Autohealing Report" or "Daily Autohealing Report — YYYY-MM-DD"
-    and close them, keeping only the most recently updated one. If the most
-    recent issue has a dated title, rename it to the perpetual title. There
-    must be exactly one open autohealing issue at all times.
+    If more than one issue qualifies as today's report, use the one with the
+    lowest number, move anything only the others hold into it, and treat the
+    others as older reports. This is the only time a run changes the other run's
+    section.
 
-    Updating the issue:
-    PREPEND a new dated section to the TOP of the issue body. Newest
-    update is always first. If a section has no rows, do not emit an
+    1. Read your own previous report: the older dated report with the latest
+       date in its title, open or closed, whose body has a "## Autohealing"
+       section. If two share that date, read the one with the lowest number. If
+       no dated report has one, read the retired issue titled
+       "Daily Autohealing Report". From your own section only, carry forward
+       each item that is still open and drop what is resolved. Items are
+       written with "(first reported YYYY-MM-DD)" at the end. In a retired
+       issue, start from its newest dated update, then go through the older
+       ones and any historical summary for open items the newest one leaves
+       out. Check each against its current state before you carry it, and give
+       it the earliest date you find. If today's report leaves out the section
+       an open item belongs to (for example the Sunday-only one), list the item
+       under "Needs Human Attention".
+    2. Today's issue holds up to two sections, "## Autohealing" then
+       "## Maintenance", one for each run that has reported. This run owns
+       "## Autohealing": never edit the other, and never add an empty or placeholder
+       heading for it. If the other run has not reported today, put one line above
+       your section that links its latest report, for example
+       "Maintenance has not run yet today. Latest: #123". Remove the line once both
+       sections are there. The line is not a heading, and a run that looks for its
+       previous section must not take it for one. Keep every heading inside your
+       section at "###" or lower. If today's issue already has your section from an
+       earlier run today, keep what that run recorded as done (fixes, PRs, issues)
+       and bring the rest up to date.
+       Immediately before writing, look for today's issue again, in any state.
+       Build the whole body in a local file: your own section in full and, if
+       today's issue exists, the other section copied unchanged from it. Write it
+       to the issue body with `--body-file`. If today's issue exists, update it
+       and make sure it is open; otherwise create it. Never put the report in a
+       comment.
+    3. Read the issue back. Only when it is open and holds the new report, close
+       every older open report with a one-line comment linking today's. If the
+       write failed, close nothing and say so in the run summary.
+
+    After a successful write, exactly one daily report is open.
+
+    Your section uses this structure. If a section has no rows, do not emit an
     empty table — write "None." directly under that heading.
 
-    ## Update — YYYY-MM-DD (UTC)
+    ## Autohealing
 
     ### Errored PRs
     | PR | Failure | Fix | Status |
@@ -567,16 +630,10 @@ env:
     ### Needs Human Attention
     - [items that could not be auto-fixed, with context]
 
-    Rules for the perpetual issue:
-    - DO NOT create new daily issues. Always update the perpetual issue.
-    - DO NOT close the perpetual issue.
-    - ALWAYS prepend new updates to existing content (newest at top).
-    - When the issue body approaches 50,000 characters, archive older
-      updates by removing all but the 30 most recent daily sections, and
-      note the archival in a line like:
-      "_[Archived N older updates on YYYY-MM-DD]_"
+    Rules for today's report:
     - DO NOT comment on individual issues or PRs unless category 1 fixed
       a failing PR (then ONLY post the fix-summary comment on that PR).
+      Closing an older report with its one-line comment is also allowed.
 
     Hard boundaries:
     - Never force-push, rewrite history, or delete branches.
@@ -584,9 +641,9 @@ env:
       only to an existing non-default PR branch you are repairing under
       category 1 or category 2.
     - Never merge PRs, submit reviews/approvals, close/reopen PRs or
-      issues, or modify branch protection, EXCEPT for closing duplicate
-      "Daily Autohealing Report" or "Daily Maintenance Report" issues as
-      described in the perpetual issue hygiene section above. This
+      issues, or modify branch protection, EXCEPT for closing older reports
+      with the one-line comment and reopening today's report if it is
+      closed, as described under OUTPUT above. Apart from that, this
       workflow may only push fixes, open/update PRs, open/update issues,
       and comment on PRs when a fix was pushed.
     - Never modify secrets, org settings, environments, or branch
@@ -599,7 +656,7 @@ env:
     - Cross-project intelligence (category 7) MUST NOT modify other repos.
     - Upstream modernization watch (category 8) MUST NOT bump pinned
       versions (Renovate-owned) or modify upstream repositories.
-    - Do not create multiple summary issues.
+    - Do not create any summary issue other than today's report.
     - Never edit Marcus's first-person content (README intro, marketing
       copy, etc.). Report stale claims; don't rewrite them.
 
@@ -670,15 +727,6 @@ jobs:
             exit 1
           fi
 
-      - name: Detect Sunday UTC for category 8 cadence
-        if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
-        run: |
-          if [ "$(date -u +%u)" = "7" ]; then
-            echo "IS_SUNDAY_UTC=true" >> "$GITHUB_ENV"
-          else
-            echo "IS_SUNDAY_UTC=false" >> "$GITHUB_ENV"
-          fi
-
       - name: Validate review mode inputs
         if: github.event_name == 'workflow_dispatch' && inputs.mode == 'review'
         env:
@@ -719,7 +767,7 @@ jobs:
         # the agent's output-mode input reads it from here.
         #
         # Only autoheal delivers fixes. MAINTENANCE_PROMPT forbids opening PRs
-        # (it updates one perpetual issue, which the API token covers) and
+        # (it updates today's report issue, which the API token covers) and
         # PR_REVIEW_PROMPT is review-only, so both stay working-dir regardless
         # of whether they arrive by cron or by dispatch.
         #
@@ -752,7 +800,6 @@ jobs:
         uses: fro-bot/agent@fb353148f0813225814f198804cf295cda4a1d3f # v0.174.0
         env:
           OPENCODE_PROMPT_ARTIFACT: 'true'
-          IS_SUNDAY_UTC: ${{ env.IS_SUNDAY_UTC || 'false' }}
           PROMPT: >-
             ${{
               (github.event_name == 'workflow_dispatch' && inputs.prompt)
