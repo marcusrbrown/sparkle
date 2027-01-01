@@ -134,7 +134,6 @@ class TurboValidator {
           'packages/types',
           'packages/ui',
           'packages/utils',
-          'apps/fro-jive',
           'apps/moo-dang',
           'docs',
         ]
@@ -268,7 +267,6 @@ class TurboValidator {
       '@sparkle/ui',
       '@sparkle/storybook',
       '@sparkle/error-testing',
-      'fro-jive',
     ]
 
     for (const expectedPkg of expectedPackages) {
