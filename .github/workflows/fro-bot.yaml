@@ -16,9 +16,6 @@ on:
     # Autoheal at 05:00 UTC — staggered off other repos in the portfolio
     # (mrbro.dev: 03:30, marcusrbrown: 04:30, tokentoilet: 03:30).
     - cron: '0 5 * * *'
-    # Maintenance report at 17:00 UTC — staggered after marcusrbrown's
-    # 16:30 run and mrbro.dev's 15:30 run.
-    - cron: '0 17 * * *'
   workflow_dispatch:
     inputs:
       mode:
@@ -26,7 +23,6 @@ on:
         type: choice
         options:
           - review
-          - maintenance
           - autoheal
         default: autoheal
       prompt:
@@ -163,107 +159,6 @@ env:
     If a section has no items, write "None" under the heading.
     Do not omit any heading.
 
-  MAINTENANCE_PROMPT: |
-    Perform daily repository maintenance for marcusrbrown/sparkle — a
-    TypeScript playground monorepo (pnpm workspaces + Turborepo).
-
-    Read llms.txt and .github/copilot-instructions.md for the project
-    map and conventions before analyzing.
-
-    OUTPUT — ONE REPORT ISSUE PER DAY
-    Today's report is the issue opened by `fro-bot` and titled exactly
-    "Daily Fro Bot Report — YYYY-MM-DD (UTC)", with a literal em dash and
-    today's date from `date -u +%F`. Ignore the same title from any other
-    author: never edit, reopen, copy or link it. Creating it, updating its body
-    and closing older reports are authorized in this run.
-
-    An older report is an issue opened by `fro-bot` whose whole title is either
-    that format with an earlier date, or one of the retired titles:
-    "Daily Autohealing Report" and "Daily Maintenance Report". A title that only
-    resembles these is not a report: never close it and never read it as one.
-    Find them with
-    `gh issue list --author fro-bot --state all --limit 1000 --json number,title,state,createdAt`
-    and compare the titles yourself.
-    If the list comes back full, raise the limit and list again until it isn't.
-
-    If more than one issue qualifies as today's report, use the one with the
-    lowest number, move anything only the others hold into it, and treat the
-    others as older reports. This is the only time a run changes the other run's
-    section.
-
-    1. Read your own previous report: the older dated report with the latest
-       date in its title, open or closed, whose body has a "## Maintenance"
-       section. If two share that date, read the one with the lowest number. If
-       no dated report has one, read the retired issue titled
-       "Daily Maintenance Report". From your own section only, carry forward
-       each item that is still open and drop what is resolved. Items are
-       written with "(first reported YYYY-MM-DD)" at the end. In a retired
-       issue, start from its newest dated update, then go through the older
-       ones and any historical summary for open items the newest one leaves
-       out. Check each against its current state before you carry it, and give
-       it the earliest date you find.
-    2. Today's issue holds up to two sections, "## Autohealing" then
-       "## Maintenance", one for each run that has reported. This run owns
-       "## Maintenance": never edit the other, and never add an empty or placeholder
-       heading for it. If the other run has not reported today, put one line above
-       your section that links its latest report, for example
-       "Autohealing has not run yet today. Latest: #123". Remove the line once both
-       sections are there. The line is not a heading, and a run that looks for its
-       previous section must not take it for one. Keep every heading inside your
-       section at "###" or lower. If today's issue already has your section from an
-       earlier run today, keep what that run recorded as done (fixes, PRs, issues)
-       and bring the rest up to date.
-       Immediately before writing, look for today's issue again, in any state.
-       Build the whole body in a local file: your own section in full and, if
-       today's issue exists, the other section copied unchanged from it. Write it
-       to the issue body with `--body-file`. If today's issue exists, update it
-       and make sure it is open; otherwise create it. Never put the report in a
-       comment.
-    3. Read the issue back. Only when it is open and holds the new report, close
-       every older open report with a one-line comment linking today's. If the
-       write failed, close nothing and say so in the run summary.
-
-    After a successful write, exactly one daily report is open.
-
-    Include links only (no full content duplication). Keep it concise and
-    actionable. Flag items that appear in the stale list for the first time
-    (not present in your previous report) with a ★ marker.
-
-    Sections (in order):
-    - Summary metrics (issues opened since last run, currently open PRs,
-      stale issues/PRs count, main branch check status, security alerts if
-      accessible, Renovate dashboard state from issue #212, last successful
-      deploy-docs run, last successful regenerate-docs run, npm-side
-      abandoned-deps count from the Renovate dashboard)
-    - Stale issues (no activity >30 days; recommend next step)
-    - Stale PRs (no activity >7 days; stale >14 days). Always include the
-      Renovate dashboard pending-approval queue for visibility.
-    - Automation health (workflow runs over last 7 days: success/failure/
-      skipped counts per workflow; flag any workflow with >50% failure rate
-      or scheduled runs that produced zero successful artifacts when they
-      should have — e.g., deploy-docs hasn't deployed in N days when docs
-      content changed)
-    - Dependency posture (open Renovate PRs by category — security/
-      majors/minors/patches; abandoned dependencies from the dependency
-      dashboard with last-release age; pinned-version drift in
-      `.github/workflows/` against latest released SHA)
-    - Docs site health (`sparkle.mrbro.dev` deploy status; broken-link
-      hints if accessible; auto-generated API docs freshness vs package
-      source under `packages/*/src/`)
-    - Cross-project intelligence (check marcusrbrown/mrbro.dev,
-      marcusrbrown/marcusrbrown, marcusrbrown/tokentoilet,
-      marcusrbrown/vbs for adoptable patterns: Fro Bot prompt evolution,
-      hygiene rules, scope caps, CI improvements. Include only if relevant
-      findings exist.)
-    - Recommended actions (bulleted checklist)
-    - Notes (use "data unavailable" for any inaccessible data source)
-
-    Do NOT comment on or modify individual issues/PRs (except for creating or
-    updating today's report and closing older reports with the one-line
-    comment, as described under OUTPUT above). Do NOT apply labels.
-    Do NOT open PRs. This run must write ONE primary issue only, today's report
-    (closing older reports is permitted as the sole exception).
-
   AUTOHEAL_PROMPT: |
     Perform daily repository autohealing for marcusrbrown/sparkle — a
     TypeScript playground monorepo (pnpm workspaces + Turborepo) with a
@@ -371,7 +266,8 @@ env:
        - Changeset coverage: for any merged PR in the last 7 days that
          changed `packages/*/src/`, verify a corresponding changeset was
          included or that the changeset queue covers it.
-       - Workflow health: check the last 7 days of runs for each workflow.
+       - Workflow health: check the last 7 days of runs for each workflow
+         and record success/failure/skipped counts per workflow.
          Flag any workflow where >50% of expected runs failed, or where
          scheduled runs produced zero successful artifacts when they
          should have (e.g., deploy-docs hasn't deployed in N days when
@@ -507,6 +403,33 @@ env:
        On other days, skip entirely and omit the corresponding section
        from the daily report.
 
+    9. REPOSITORY STATUS (REPORT ONLY)
+       Collect for today's report:
+       - Summary metrics (issues opened since last run, currently open PRs,
+         stale issues/PRs count, main branch check status, security alerts if
+         accessible, Renovate dashboard state from issue #212, last successful
+         deploy-docs run, last successful regenerate-docs run, npm-side
+         abandoned-deps count from the Renovate dashboard).
+       - Stale issues (no activity >30 days; recommend next step).
+       - Stale PRs (no activity >7 days; stale >14 days). Always include the
+         Renovate dashboard pending-approval queue for visibility.
+       - Dependency posture (open Renovate PRs by category — security/
+         majors/minors/patches; abandoned dependencies from the dependency
+         dashboard with last-release age; pinned-version drift in
+         `.github/workflows/` against latest released SHA).
+       - Docs site: `sparkle.mrbro.dev` deploy status, and broken-link hints if
+         accessible.
+       - Recommended actions (bulleted checklist).
+       - Notes (use "data unavailable" for any inaccessible data source).
+
+       Flag items that appear in the stale list for the first time (not present
+       in the previous report) with a ★ marker.
+
+       This category only reports. Listing or recommending something here gives
+       no permission to comment on, label, edit or close it, or to open a PR,
+       branch or issue for it. Act on it only where another category already
+       allows that.
+
     OUTPUT — ONE REPORT ISSUE PER DAY
     Today's report is the issue opened by `fro-bot` and titled exactly
     "Daily Fro Bot Report — YYYY-MM-DD (UTC)", with a literal em dash and
@@ -525,49 +448,54 @@ env:
 
     If more than one issue qualifies as today's report, use the one with the
     lowest number, move anything only the others hold into it, and treat the
-    others as older reports. This is the only time a run changes the other run's
-    section.
+    others as older reports.
 
-    1. Read your own previous report: the older dated report with the latest
-       date in its title, open or closed, whose body has a "## Autohealing"
-       section. If two share that date, read the one with the lowest number. If
-       no dated report has one, read the retired issue titled
-       "Daily Autohealing Report". From your own section only, carry forward
-       each item that is still open and drop what is resolved. Items are
-       written with "(first reported YYYY-MM-DD)" at the end. In a retired
-       issue, start from its newest dated update, then go through the older
-       ones and any historical summary for open items the newest one leaves
-       out. Check each against its current state before you carry it, and give
-       it the earliest date you find. If today's report leaves out the section
-       an open item belongs to (for example the Sunday-only one), list the item
-       under "Needs Human Attention".
-    2. Today's issue holds up to two sections, "## Autohealing" then
-       "## Maintenance", one for each run that has reported. This run owns
-       "## Autohealing": never edit the other, and never add an empty or placeholder
-       heading for it. If the other run has not reported today, put one line above
-       your section that links its latest report, for example
-       "Maintenance has not run yet today. Latest: #123". Remove the line once both
-       sections are there. The line is not a heading, and a run that looks for its
-       previous section must not take it for one. Keep every heading inside your
-       section at "###" or lower. If today's issue already has your section from an
-       earlier run today, keep what that run recorded as done (fixes, PRs, issues)
-       and bring the rest up to date.
-       Immediately before writing, look for today's issue again, in any state.
-       Build the whole body in a local file: your own section in full and, if
-       today's issue exists, the other section copied unchanged from it. Write it
-       to the issue body with `--body-file`. If today's issue exists, update it
-       and make sure it is open; otherwise create it. Never put the report in a
-       comment.
+    1. Read the older dated report with the latest date in its title, open or
+       closed. If two share that date, read the one with the lowest number.
+       Reports used to be split under "## Autohealing" and "## Maintenance"
+       headings. If that report or today's issue still has one of them, or
+       there is no dated report, also read, for each of the two headings, the
+       dated report with the latest date that has it (today's included), or,
+       if none does, the retired issue ("Daily Autohealing Report" or "Daily
+       Maintenance Report"). From everything you read, carry forward each item
+       that is still open and drop what is resolved. Items are written with
+       "(first reported YYYY-MM-DD)" at the end. In a retired issue, start from
+       its newest dated update, then go through the older ones and any
+       historical summary for open items the newest one leaves out. Check each
+       against its current state before you carry it, and give it the earliest
+       date you find. If today's report leaves out the section an open item
+       belongs to (for example the Sunday-only one), list the item under
+       "Needs Human Attention".
+    2. If today's issue already exists from an earlier run today, keep what
+       that run recorded as done (fixes, PRs, issues) and bring the rest up to
+       date. Immediately before writing, look for today's issue again, in any
+       state. Build the whole body in a local file and write it to the issue
+       body with `--body-file`. If today's issue exists, update it and make
+       sure it is open; otherwise create it. Never put the report in a comment.
     3. Read the issue back. Only when it is open and holds the new report, close
        every older open report with a one-line comment linking today's. If the
        write failed, close nothing and say so in the run summary.
 
     After a successful write, exactly one daily report is open.
 
-    Your section uses this structure. If a section has no rows, do not emit an
+    Today's report uses this structure, with no "## Autohealing" or
+    "## Maintenance" heading. If a section has no rows, do not emit an
     empty table — write "None." directly under that heading.
 
-    ## Autohealing
+    ### Summary Metrics
+    | Metric | Value |
+    | --- | --- |
+    | [each summary metric and docs site item from category 9] | [value or "data unavailable"] |
+
+    ### Stale Issues
+    - [#N, days idle, recommended next step; ★ if new]
+
+    ### Stale PRs
+    - [#N, days idle, recommended next step; ★ if new]
+    - Renovate pending approval: [queue from the dashboard]
+
+    ### Dependency Posture
+    - [open Renovate PRs by category; abandoned dependencies with last-release age; pinned-version drift]
 
     ### Errored PRs
     | PR | Failure | Fix | Status |
@@ -591,7 +519,7 @@ env:
     | Changeset coverage (last 7d) | ✅ Covered / ⚠️ Missing | [PR list or None] |
     | Stale TODOs | N found | [#N or None] |
     | Convention drift | ✅ Clean / ⚠️ Issues | [details or #N] |
-    | Workflow health | ✅ Healthy / ⚠️ Degraded | [workflow names with stats] |
+    | Workflow health | ✅ Healthy / ⚠️ Degraded | [success/failure/skipped counts per workflow; flagged workflows] |
     | llms.txt accuracy | ✅ Current / ⚠️ Drifted | [#N or None] |
 
     ### Developer Experience
@@ -627,13 +555,21 @@ env:
     clean" if no actionable items. On other days, omit this entire
     section from the daily update.]
 
+    ### Recommended Actions
+    - [ ] [action]
+
     ### Needs Human Attention
     - [items that could not be auto-fixed, with context]
+
+    ### Notes
+    - [inaccessible data sources ("data unavailable") and other context]
 
     Rules for today's report:
     - DO NOT comment on individual issues or PRs unless category 1 fixed
       a failing PR (then ONLY post the fix-summary comment on that PR).
       Closing an older report with its one-line comment is also allowed.
+    - Include links only (no full content duplication). Keep it concise and
+      actionable.
 
     Hard boundaries:
     - Never force-push, rewrite history, or delete branches.
@@ -766,10 +702,8 @@ jobs:
         # Single source of truth for whether this run delivers via branch-pr;
         # the agent's output-mode input reads it from here.
         #
-        # Only autoheal delivers fixes. MAINTENANCE_PROMPT forbids opening PRs
-        # (it updates today's report issue, which the API token covers) and
-        # PR_REVIEW_PROMPT is review-only, so both stay working-dir regardless
-        # of whether they arrive by cron or by dispatch.
+        # Only autoheal delivers fixes. PR_REVIEW_PROMPT is review-only, so it
+        # stays working-dir however it arrives.
         #
         # A bare API dispatch with no mode field resolves AUTOHEAL_PROMPT, so
         # it is treated as autoheal here too.
@@ -783,7 +717,7 @@ jobs:
             ${{
               (github.event_name == 'workflow_dispatch'
                 && (inputs.mode == 'autoheal' || inputs.mode == ''))
-              || (github.event_name == 'schedule' && github.event.schedule == '0 5 * * *')
+              || github.event_name == 'schedule'
             }}
         run: |
           set -euo pipefail
@@ -803,11 +737,9 @@ jobs:
           PROMPT: >-
             ${{
               (github.event_name == 'workflow_dispatch' && inputs.prompt)
-              || (github.event_name == 'workflow_dispatch' && inputs.mode == 'maintenance' && env.MAINTENANCE_PROMPT)
               || (github.event_name == 'workflow_dispatch' && inputs.mode == 'autoheal' && env.AUTOHEAL_PROMPT)
               || (github.event_name == 'workflow_dispatch' && !inputs.mode && env.AUTOHEAL_PROMPT)
-              || (github.event_name == 'schedule' && github.event.schedule == '0 17 * * *' && env.MAINTENANCE_PROMPT)
-              || (github.event_name == 'schedule' && github.event.schedule == '0 5 * * *' && env.AUTOHEAL_PROMPT)
+              || (github.event_name == 'schedule' && env.AUTOHEAL_PROMPT)
               || (github.event_name == 'pull_request' && env.PR_REVIEW_PROMPT)
               || ''
             }}
