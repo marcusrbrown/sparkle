@@ -55,7 +55,7 @@ Per-package: `pnpm --filter <name> <script>`. Package-specific Turborepo build t
 - `update-repo-settings.yaml` — sync repo settings from `bfra-me/.github` preset
 - `cleanup-cache.yaml` — workflow cache cleanup on PR close + weekly
 - `renovate.yaml` — Renovate self-hosted runs
-- `fro-bot.yaml` — Fro Bot (PR review + daily maintenance + autoheal)
+- `fro-bot.yaml` — Fro Bot (PR review + one daily autoheal run and report)
 
 ## Public surface
 

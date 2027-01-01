@@ -7,6 +7,8 @@ deepened: 2026-05-24
 origin: docs/brainstorms/2026-05-24-sparkle-decision-graph-requirements.md
 ---
 
+> **Revision note (2027-01-01):** `fro-bot.yaml` now has one daily run (05:00 UTC) with one prompt, `AUTOHEAL_PROMPT`. Read every mention below of `MAINTENANCE_PROMPT`, `mode=maintenance` or the 17:00 run as that one run.
+>
 > **Revision note (2026-09-06):** Revised against Deciduous v0.17.1 following a hands-on spike; the v0.15.0-era storage assumptions (committed SQLite DB, JSONL event logs, vendored viewer) are replaced throughout with observed v0.17.0+ behavior.
 >
 > **Revision note (2026-09-07):** Approved scope correction: Unit 1's viewer-mode and Q&A/document-access acceptance criteria are corrected to match verified v0.17.1 behavior — see Scope Boundaries below and Units 1 and 6 for specifics. Browser-based document-body reading and model-backed Q&A success are explicitly deferred beyond v1.
