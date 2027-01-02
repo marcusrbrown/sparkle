@@ -261,7 +261,7 @@ describe('Theme Utils', () => {
         colors: {},
         typography: {
           fontFamily: {
-            mono: ['JetBrains Mono', 'Consolas', 'monospace'] as any, // Type assertion for test
+            mono: ['JetBrains Mono', 'Consolas', 'monospace'] as unknown as string, // Arrays are accepted at runtime but not by the type
           },
           fontSize: {},
           fontWeight: {},

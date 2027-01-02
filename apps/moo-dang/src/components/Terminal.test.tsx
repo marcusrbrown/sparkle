@@ -6,6 +6,7 @@
  * and meaningful assertions that validate both implementation correctness and API contracts.
  */
 
+import type {Terminal as XTerm} from '@xterm/xterm'
 import {setupResizeObserver} from '@sparkle/test-utils/dom'
 import {renderWithTheme} from '@sparkle/test-utils/react'
 import {createTerminalMock, setupXTermMocks} from '@sparkle/test-utils/terminal'
@@ -117,7 +118,7 @@ describe('Terminal Utility Functions', () => {
   describe('writeToTerminal', () => {
     it('should write text to terminal', () => {
       const mockTerminal = createTerminalMock()
-      writeToTerminal(mockTerminal as any, 'test text')
+      writeToTerminal(mockTerminal as unknown as XTerm, 'test text')
       expect(mockTerminal.write).toHaveBeenCalledWith('test text')
     })
 
@@ -127,14 +128,16 @@ describe('Terminal Utility Functions', () => {
         throw new Error('Write failed')
       })
 
-      expect(() => writeToTerminal(mockTerminal as any, 'test')).toThrow('Terminal write: Write operation failed')
+      expect(() => writeToTerminal(mockTerminal as unknown as XTerm, 'test')).toThrow(
+        'Terminal write: Write operation failed',
+      )
     })
   })
 
   describe('clearTerminal', () => {
     it('should clear terminal', () => {
       const mockTerminal = createTerminalMock()
-      clearTerminal(mockTerminal as any)
+      clearTerminal(mockTerminal as unknown as XTerm)
       expect(mockTerminal.clear).toHaveBeenCalled()
     })
 
@@ -144,14 +147,14 @@ describe('Terminal Utility Functions', () => {
         throw new Error('Clear failed')
       })
 
-      expect(() => clearTerminal(mockTerminal as any)).toThrow('Terminal clear: Clear operation failed')
+      expect(() => clearTerminal(mockTerminal as unknown as XTerm)).toThrow('Terminal clear: Clear operation failed')
     })
   })
 
   describe('focusTerminal', () => {
     it('should focus terminal', () => {
       const mockTerminal = createTerminalMock()
-      focusTerminal(mockTerminal as any)
+      focusTerminal(mockTerminal as unknown as XTerm)
       expect(mockTerminal.focus).toHaveBeenCalled()
     })
 
@@ -161,7 +164,7 @@ describe('Terminal Utility Functions', () => {
         throw new Error('Focus failed')
       })
 
-      expect(() => focusTerminal(mockTerminal as any)).toThrow('Terminal focus: Focus operation failed')
+      expect(() => focusTerminal(mockTerminal as unknown as XTerm)).toThrow('Terminal focus: Focus operation failed')
     })
   })
 })
